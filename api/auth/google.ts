@@ -4,11 +4,11 @@ import {
   createOAuthClient,
   sanitizeReturnPath,
   saveOAuthState,
-} from '../utils/auth';
-import { getMissingEnvVars, isAppConfigured, OAUTH_SCOPES } from '../utils/config';
-import { generatePkcePair, generateRandomToken } from '../utils/crypto';
-import { assertMethod, sendError, AppError } from '../utils/errors';
-import { enforceRateLimit } from '../utils/csrf';
+} from '../../server/utils/auth';
+import { getMissingEnvVars, isAppConfigured, OAUTH_SCOPES } from '../../server/utils/config';
+import { generatePkcePair, generateRandomToken } from '../../server/utils/crypto';
+import { assertMethod, sendError, AppError } from '../../server/utils/errors';
+import { enforceRateLimit } from '../../server/utils/csrf';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!assertMethod(req.method, ['GET'], res)) return;

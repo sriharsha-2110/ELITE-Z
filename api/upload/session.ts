@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { UploadSessionResponse } from '../../shared/types';
-import { requireSession } from '../utils/auth';
-import { enforceRateLimit, getRequestOrigin, verifyCsrf } from '../utils/csrf';
+import { requireSession } from '../../server/utils/auth';
+import { enforceRateLimit, getRequestOrigin, verifyCsrf } from '../../server/utils/csrf';
 import {
   ensureEliteZFolder,
   getDriveClient,
   initDriveResumableUpload,
-} from '../utils/drive';
-import { AppError, assertMethod, sendError } from '../utils/errors';
-import { sanitizeFilename, sanitizeMimeType } from '../utils/validation';
+} from '../../server/utils/drive';
+import { AppError, assertMethod, sendError } from '../../server/utils/errors';
+import { sanitizeFilename, sanitizeMimeType } from '../../server/utils/validation';
 
 const uploadSessionSchema = z.object({
   fileName: z.string().trim().min(1, 'File name is required.').max(300),

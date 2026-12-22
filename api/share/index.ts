@@ -2,22 +2,22 @@ import Busboy from 'busboy';
 import { PassThrough } from 'node:stream';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { EliteZFile } from '../../shared/types';
-import { requireSession } from '../utils/auth';
-import { getConfig } from '../utils/config';
-import { enforceRateLimit, verifyCsrf } from '../utils/csrf';
+import { requireSession } from '../../server/utils/auth';
+import { getConfig } from '../../server/utils/config';
+import { enforceRateLimit, verifyCsrf } from '../../server/utils/csrf';
 import {
   computeFolderStats,
   ensureEliteZFolder,
   getDriveClient,
   listAllFolderFiles,
   mapDriveFile,
-} from '../utils/drive';
-import { AppError, assertMethod, sendError } from '../utils/errors';
+} from '../../server/utils/drive';
+import { AppError, assertMethod, sendError } from '../../server/utils/errors';
 import {
   resolveDuplicateName,
   sanitizeFilename,
   sanitizeMimeType,
-} from '../utils/validation';
+} from '../../server/utils/validation';
 
 // Disable Vercel's default body parser so multipart/form-data streams straight into Busboy
 export const config = {

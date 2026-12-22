@@ -1,15 +1,15 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { DeleteFileResponse } from '../../shared/types';
-import { requireSession } from '../utils/auth';
-import { enforceRateLimit, verifyCsrf } from '../utils/csrf';
+import { requireSession } from '../../server/utils/auth';
+import { enforceRateLimit, verifyCsrf } from '../../server/utils/csrf';
 import {
   ensureEliteZFolder,
   getDriveClient,
   mapDriveFile,
   verifyFileInFolder,
-} from '../utils/drive';
-import { assertMethod, mapGoogleError, sendError } from '../utils/errors';
-import { validateDriveFileId } from '../utils/validation';
+} from '../../server/utils/drive';
+import { assertMethod, mapGoogleError, sendError } from '../../server/utils/errors';
+import { validateDriveFileId } from '../../server/utils/validation';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!assertMethod(req.method, ['GET', 'DELETE'], res)) return;

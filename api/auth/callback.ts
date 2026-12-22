@@ -6,11 +6,11 @@ import {
   isAuthorizedEmail,
   readOAuthState,
   writeSession,
-} from '../utils/auth';
-import { getConfig, isAppConfigured } from '../utils/config';
-import { safeEqual } from '../utils/crypto';
-import { ensureEliteZFolder } from '../utils/drive';
-import { assertMethod } from '../utils/errors';
+} from '../../server/utils/auth';
+import { getConfig, isAppConfigured } from '../../server/utils/config';
+import { safeEqual } from '../../server/utils/crypto';
+import { ensureEliteZFolder } from '../../server/utils/drive';
+import { assertMethod } from '../../server/utils/errors';
 
 function redirectWithError(res: VercelResponse, code: string) {
   res.redirect(302, `/login?error=${encodeURIComponent(code)}`);

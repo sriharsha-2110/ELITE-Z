@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { SessionResponse } from '../../shared/types';
-import { requireSession } from '../utils/auth';
-import { getConfig, isAppConfigured } from '../utils/config';
-import { ensureEliteZFolder } from '../utils/drive';
-import { assertMethod } from '../utils/errors';
+import { requireSession } from '../../server/utils/auth';
+import { getConfig, isAppConfigured } from '../../server/utils/config';
+import { ensureEliteZFolder } from '../../server/utils/drive';
+import { assertMethod } from '../../server/utils/errors';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!assertMethod(req.method, ['GET'], res)) return;

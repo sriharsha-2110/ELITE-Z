@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { FileCategory, FilesListResponse, SortOption } from '../../shared/types';
-import { requireSession } from '../utils/auth';
-import { enforceRateLimit } from '../utils/csrf';
+import { requireSession } from '../../server/utils/auth';
+import { enforceRateLimit } from '../../server/utils/csrf';
 import {
   computeFolderStats,
   ensureEliteZFolder,
@@ -9,8 +9,8 @@ import {
   getDriveClient,
   listAllFolderFiles,
   sortFiles,
-} from '../utils/drive';
-import { assertMethod, sendError } from '../utils/errors';
+} from '../../server/utils/drive';
+import { assertMethod, sendError } from '../../server/utils/errors';
 
 const VALID_CATEGORIES = new Set<FileCategory>([
   'all',

@@ -1,19 +1,19 @@
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireSession } from '../../utils/auth';
-import { enforceRateLimit } from '../../utils/csrf';
+import { requireSession } from '../../../server/utils/auth';
+import { enforceRateLimit } from '../../../server/utils/csrf';
 import {
   ensureEliteZFolder,
   getDriveClient,
   verifyFileInFolder,
-} from '../../utils/drive';
-import { AppError, assertMethod, sendError } from '../../utils/errors';
+} from '../../../server/utils/drive';
+import { AppError, assertMethod, sendError } from '../../../server/utils/errors';
 import {
   buildContentDisposition,
   sanitizeFilename,
   validateDriveFileId,
-} from '../../utils/validation';
+} from '../../../server/utils/validation';
 
 export const config = {
   api: {

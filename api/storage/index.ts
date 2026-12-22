@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireSession } from '../utils/auth';
-import { enforceRateLimit } from '../utils/csrf';
-import { ensureEliteZFolder, getDriveClient, getStorageOverview } from '../utils/drive';
-import { assertMethod, sendError } from '../utils/errors';
+import { requireSession } from '../../server/utils/auth';
+import { enforceRateLimit } from '../../server/utils/csrf';
+import { ensureEliteZFolder, getDriveClient, getStorageOverview } from '../../server/utils/drive';
+import { assertMethod, sendError } from '../../server/utils/errors';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!assertMethod(req.method, ['GET'], res)) return;

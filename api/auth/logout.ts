@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { clearSession, createOAuthClient, readSession } from '../utils/auth';
-import { verifyCsrf } from '../utils/csrf';
-import { assertMethod, sendError } from '../utils/errors';
+import { clearSession, createOAuthClient, readSession } from '../../server/utils/auth';
+import { verifyCsrf } from '../../server/utils/csrf';
+import { assertMethod, sendError } from '../../server/utils/errors';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!assertMethod(req.method, ['POST'], res)) return;

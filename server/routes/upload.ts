@@ -1,29 +1,26 @@
+import { Router } from 'express';
 import { z } from 'zod';
-import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { UploadSessionResponse } from '../../shared/types';
-import { requireSession } from '../../server/utils/auth';
-import { enforceRateLimit, getRequestOrigin, verifyCsrf } from '../../server/utils/csrf';
+import { requireSession } from '../utils/auth';
+import { enforceRateLimit, getRequestOrigin, verifyCsrf } from '../utils/csrf';
 import {
   ensureEliteZFolder,
   getDriveClient,
   initDriveResumableUpload,
-} from '../../server/utils/drive';
-import { AppError, assertMethod, sendError } from '../../server/utils/errors';
-import { sanitizeFilename, sanitizeMimeType } from '../../server/utils/validation';
+} from '../utils/drive';
+import { AppError, sendError } from '../utils/errors';
+import { sanitizeFilename, sanitizeMimeType } from '../utils/validation';
 
 const uploadSessionSchema = z.object({
   fileName: z.string().trim().min(1, 'File name is required.').max(300),
   mimeType: z.string().trim().max(200).optional().default('application/octet-stream'),
-  size: z
-    .number()
-    .finite()
-    .int()
-    .min(0, 'File size must be non-negative.'),
+  size: z.number().finite().int().min(0, 'File size must be non-negative.'),
 });
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (!assertMethod(req.method, ['POST'], res)) return;
+export const uploadRouter = Router();
 
+// POST /api/upload/session
+uploadRouter.post('/session', async (req, res) => {
   try {
     enforceRateLimit(req, 'upload-session', 60, 60_000);
     verifyCsrf(req);
@@ -68,8 +65,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       folderId,
     };
 
-    res.status(200).json(payload);
+    return res.status(200).json(payload);
   } catch (err) {
-    sendError(res, err);
+    return sendError(res, err);
   }
-}
+});

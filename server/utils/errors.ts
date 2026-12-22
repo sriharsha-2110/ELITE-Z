@@ -1,4 +1,4 @@
-import type { VercelResponse } from '@vercel/node';
+import type { Response } from 'express';
 import type { ApiErrorResponse } from '../../shared/types';
 
 export class AppError extends Error {
@@ -79,7 +79,7 @@ export function mapGoogleError(err: unknown): AppError {
   );
 }
 
-export function sendError(res: VercelResponse, err: unknown): void {
+export function sendError(res: Response, err: unknown): void {
   const appErr = err instanceof AppError ? err : mapGoogleError(err);
   const body: ApiErrorResponse = {
     error: {
@@ -94,7 +94,7 @@ export function sendError(res: VercelResponse, err: unknown): void {
 export function assertMethod(
   method: string | undefined,
   allowed: string[],
-  res: VercelResponse
+  res: Response
 ): boolean {
   if (!method || !allowed.includes(method.toUpperCase())) {
     res.setHeader('Allow', allowed.join(', '));

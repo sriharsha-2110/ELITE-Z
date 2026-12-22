@@ -1,36 +1,28 @@
 import Busboy from 'busboy';
+import type { Request, Response } from 'express';
 import { PassThrough } from 'node:stream';
-import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { EliteZFile } from '../../shared/types';
-import { requireSession } from '../../server/utils/auth';
-import { getConfig } from '../../server/utils/config';
-import { enforceRateLimit, verifyCsrf } from '../../server/utils/csrf';
+import { requireSession } from '../utils/auth';
+import { getConfig } from '../utils/config';
+import { enforceRateLimit, verifyCsrf } from '../utils/csrf';
 import {
   computeFolderStats,
   ensureEliteZFolder,
   getDriveClient,
   listAllFolderFiles,
   mapDriveFile,
-} from '../../server/utils/drive';
-import { AppError, assertMethod, sendError } from '../../server/utils/errors';
+} from '../utils/drive';
+import { AppError, sendError } from '../utils/errors';
 import {
   resolveDuplicateName,
   sanitizeFilename,
   sanitizeMimeType,
-} from '../../server/utils/validation';
+} from '../utils/validation';
 
-// Disable Vercel's default body parser so multipart/form-data streams straight into Busboy
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
+// Render persistent Node server supports streaming large multipart shares directly to Google Drive.
+const MAX_FALLBACK_FILE_BYTES = 100 * 1024 * 1024; // 100 MB safety guard
 
-const MAX_FALLBACK_FILE_BYTES = 4 * 1024 * 1024; // 4 MB serverless request safety guard
-
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (!assertMethod(req.method, ['POST'], res)) return;
-
+export async function handleShareUpload(req: Request, res: Response) {
   try {
     enforceRateLimit(req, 'share-upload', 30, 60_000);
     verifyCsrf(req, { allowFormPost: true });
@@ -45,7 +37,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new AppError(400, 'INVALID_CONTENT_TYPE', 'Expected multipart/form-data payload.');
     }
 
-    const [allFiles] = await Promise.all([listAllFolderFiles(drive, folderId)]);
+    const allFiles = await listAllFolderFiles(drive, folderId);
     const existingNames = new Set(allFiles.map((f) => f.name.toLowerCase()));
     const stats = computeFolderStats(allFiles);
     let projectedUsedBytes = stats.usedBytes;
@@ -58,7 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const busboy = Busboy({
         headers: req.headers,
         limits: {
-          files: 10,
+          files: 15,
           fileSize: MAX_FALLBACK_FILE_BYTES,
         },
       });
@@ -85,7 +77,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             new AppError(
               413,
               'FILE_TOO_LARGE',
-              'Files larger than 4 MB must use the PWA Share Target resumable uploader.'
+              'Files larger than 100 MB must use the PWA Share Target resumable uploader.'
             )
           );
         });
@@ -122,7 +114,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             throw new AppError(
               413,
               'FILE_TOO_LARGE',
-              'Shared file exceeded the 4 MB fallback limit.'
+              'Shared file exceeded the 100 MB fallback limit.'
             );
           }
 
@@ -143,20 +135,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       req.pipe(busboy);
     });
 
+    const wantsHtml = (req.headers.accept || '').includes('text/html');
     if (fileCount === 0) {
-      const wantsHtml = (req.headers.accept || '').includes('text/html');
       if (wantsHtml) {
         return res.redirect(303, '/share?error=no_files');
       }
       throw new AppError(400, 'NO_FILES', 'No files were attached to the share request.');
     }
 
-    const wantsHtml = (req.headers.accept || '').includes('text/html');
     if (wantsHtml) {
       return res.redirect(303, `/share?uploaded=${uploaded.length}`);
     }
 
-    res.status(201).json({
+    return res.status(201).json({
       uploaded,
       count: uploaded.length,
     });
@@ -165,6 +156,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (wantsHtml && err instanceof AppError && err.statusCode === 401) {
       return res.redirect(303, '/login?returnTo=/share');
     }
-    sendError(res, err);
+    return sendError(res, err);
   }
 }

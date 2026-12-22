@@ -51,7 +51,7 @@ export function isAppConfigured(): boolean {
 }
 
 export function isProductionEnv(): boolean {
-  return process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  return process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
 }
 
 export function getAppUrl(fallbackHost?: string, proto?: string): string {
@@ -59,17 +59,15 @@ export function getAppUrl(fallbackHost?: string, proto?: string): string {
   if (configured) {
     return configured.replace(/\/+$/, '');
   }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
+  if (process.env.RENDER_EXTERNAL_URL) {
+    return process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '');
   }
   if (fallbackHost) {
     const scheme = proto || (fallbackHost.includes('localhost') || fallbackHost.startsWith('127.') ? 'http' : 'https');
     return `${scheme}://${fallbackHost}`;
   }
-  return 'http://localhost:3000';
+  const port = process.env.PORT || '3000';
+  return `http://localhost:${port}`;
 }
 
 export function getConfig(reqHost?: string, reqProto?: string): AppConfig {

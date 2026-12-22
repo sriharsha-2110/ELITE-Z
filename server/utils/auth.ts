@@ -1,5 +1,5 @@
 import { google } from 'googleapis';
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { Request, Response } from 'express';
 import {
   getConfig,
   getMissingEnvVars,
@@ -35,7 +35,7 @@ export interface OAuthStateData {
   createdAt: number;
 }
 
-export function createOAuthClient(req?: VercelRequest) {
+export function createOAuthClient(req?: Request) {
   const host = req
     ? ((req.headers['x-forwarded-host'] || req.headers.host) as string | undefined)
     : undefined;
@@ -50,7 +50,7 @@ export function createOAuthClient(req?: VercelRequest) {
   );
 }
 
-export function readSession(req: VercelRequest): SessionData | null {
+export function readSession(req: Request): SessionData | null {
   if (!isAppConfigured()) return null;
   const config = getConfig();
   const cookies = getCookies(req);
@@ -62,8 +62,8 @@ export function readSession(req: VercelRequest): SessionData | null {
 }
 
 export function writeSession(
-  req: VercelRequest,
-  res: VercelResponse,
+  req: Request,
+  res: Response,
   session: SessionData
 ): void {
   const config = getConfig();
@@ -74,13 +74,13 @@ export function writeSession(
   });
 }
 
-export function clearSession(req: VercelRequest, res: VercelResponse): void {
+export function clearSession(req: Request, res: Response): void {
   clearHttpOnlyCookie(res, SESSION_COOKIE_NAME, isHttpsRequest(req));
 }
 
 export function saveOAuthState(
-  req: VercelRequest,
-  res: VercelResponse,
+  req: Request,
+  res: Response,
   stateData: OAuthStateData
 ): void {
   const config = getConfig();
@@ -91,7 +91,7 @@ export function saveOAuthState(
   });
 }
 
-export function readOAuthState(req: VercelRequest): OAuthStateData | null {
+export function readOAuthState(req: Request): OAuthStateData | null {
   if (!isAppConfigured()) return null;
   const config = getConfig();
   const cookies = getCookies(req);
@@ -103,7 +103,7 @@ export function readOAuthState(req: VercelRequest): OAuthStateData | null {
   return parsed;
 }
 
-export function clearOAuthState(req: VercelRequest, res: VercelResponse): void {
+export function clearOAuthState(req: Request, res: Response): void {
   clearHttpOnlyCookie(res, OAUTH_STATE_COOKIE_NAME, isHttpsRequest(req));
 }
 
@@ -133,8 +133,8 @@ export interface AuthenticatedContext {
  * and transparently refreshes expired Google OAuth access tokens.
  */
 export async function requireSession(
-  req: VercelRequest,
-  res: VercelResponse
+  req: Request,
+  res: Response
 ): Promise<AuthenticatedContext> {
   if (!isAppConfigured()) {
     throw new AppError(

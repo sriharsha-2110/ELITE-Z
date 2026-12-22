@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: elitez
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DRIVE_FOLDER_NAME
+        value: eliteZ
+      - key: APP_STORAGE_LIMIT_BYTES
+        value: "10737418240"
+      - key: MAX_FILE_SIZE_BYTES
+        value: "2147483648"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: ALLOWED_EMAIL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false

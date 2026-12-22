@@ -1,14 +1,14 @@
 import { parse, serialize } from 'cookie';
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { Request, Response } from 'express';
 import { isProductionEnv } from './config';
 
-export function getCookies(req: VercelRequest): Record<string, string | undefined> {
+export function getCookies(req: Request): Record<string, string | undefined> {
   const header = req.headers.cookie;
   if (!header) return {};
   return parse(header);
 }
 
-export function appendSetCookie(res: VercelResponse, name: string, cookieValue: string): void {
+export function appendSetCookie(res: Response, name: string, cookieValue: string): void {
   const prefix = `${name}=`;
   const existing = res.getHeader('Set-Cookie');
   if (!existing) {
@@ -21,7 +21,7 @@ export function appendSetCookie(res: VercelResponse, name: string, cookieValue: 
 }
 
 export function setHttpOnlyCookie(
-  res: VercelResponse,
+  res: Response,
   name: string,
   value: string,
   maxAgeSeconds: number,
@@ -39,7 +39,7 @@ export function setHttpOnlyCookie(
 }
 
 export function clearHttpOnlyCookie(
-  res: VercelResponse,
+  res: Response,
   name: string,
   secure = isProductionEnv()
 ): void {
@@ -54,7 +54,8 @@ export function clearHttpOnlyCookie(
   appendSetCookie(res, name, serialized);
 }
 
-export function isHttpsRequest(req: VercelRequest): boolean {
+export function isHttpsRequest(req: Request): boolean {
+  if (req.secure) return true;
   const proto = req.headers['x-forwarded-proto'];
   if (typeof proto === 'string') {
     return proto.split(',')[0].trim() === 'https';

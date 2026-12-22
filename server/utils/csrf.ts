@@ -1,10 +1,10 @@
-import type { VercelRequest } from '@vercel/node';
+import type { Request } from 'express';
 import { AppError } from './errors';
 import { getAppUrl } from './config';
 
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
-export function getRequestOrigin(req: VercelRequest): string {
+export function getRequestOrigin(req: Request): string {
   const originHeader = req.headers.origin;
   if (typeof originHeader === 'string' && originHeader.startsWith('http')) {
     try {
@@ -18,7 +18,7 @@ export function getRequestOrigin(req: VercelRequest): string {
   return getAppUrl(host, proto);
 }
 
-function getAllowedOrigins(req: VercelRequest): Set<string> {
+function getAllowedOrigins(req: Request): Set<string> {
   const origins = new Set<string>();
   const host = (req.headers['x-forwarded-host'] || req.headers.host) as string | undefined;
   const proto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
@@ -34,11 +34,12 @@ function getAllowedOrigins(req: VercelRequest): Set<string> {
       // ignore invalid URL
     }
   }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
-  }
-  if (process.env.VERCEL_URL) {
-    origins.add(`https://${process.env.VERCEL_URL}`);
+  if (process.env.RENDER_EXTERNAL_URL) {
+    try {
+      origins.add(new URL(process.env.RENDER_EXTERNAL_URL).origin);
+    } catch {
+      // ignore invalid URL
+    }
   }
   return origins;
 }
@@ -48,7 +49,7 @@ function getAllowedOrigins(req: VercelRequest): Set<string> {
  * and optional X-Requested-With header.
  */
 export function verifyCsrf(
-  req: VercelRequest,
+  req: Request,
   options?: { allowFormPost?: boolean }
 ): void {
   const allowedOrigins = getAllowedOrigins(req);
@@ -95,7 +96,7 @@ export function verifyCsrf(
  * Lightweight per-instance sliding window rate limiter to mitigate bursts/abuse.
  */
 export function enforceRateLimit(
-  req: VercelRequest,
+  req: Request,
   bucket: string,
   maxRequests: number,
   windowMs: number

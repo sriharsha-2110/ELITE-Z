@@ -120,8 +120,9 @@ async function queryUploadedOffset(
 
 /**
  * Uploads a file directly from the browser to Google Drive using a server-issued
- * resumable upload session URL. Avoids Vercel's 4.5 MB serverless body limit
- * while keeping OAuth credentials exclusively on the server.
+ * resumable upload session URL. Streams directly to Google Drive without
+ * routing large file bodies through the app server while keeping OAuth
+ * credentials exclusively on the server.
  */
 export async function uploadFileResumable(
   file: File,

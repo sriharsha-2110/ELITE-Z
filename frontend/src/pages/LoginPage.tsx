@@ -10,7 +10,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_state: 'Your sign-in session expired or could not be verified. Please try again.',
   email_unverified: 'Your Google email address must be verified before signing in.',
   not_configured:
-    'Server environment variables are not configured yet. Add your Google OAuth credentials and ALLOWED_EMAIL in .env.local or Vercel Settings.',
+    'Server environment variables are not configured yet. Add your Google OAuth credentials and ALLOWED_EMAIL in .env.local or Render Environment settings.',
   missing_token: 'Google did not return a valid access token. Please try signing in again.',
   oauth_failed: 'Unable to complete Google sign-in right now. Please try again.',
 };

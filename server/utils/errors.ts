@@ -61,10 +61,34 @@ export function mapGoogleError(err: unknown): AppError {
     );
   }
   if (status === 403) {
+    console.error('[eliteZ API 403]', { reasons, message: rawMessage });
+    if (
+      reasons.includes('accessNotConfigured') ||
+      rawMessage.toLowerCase().includes('has not been used in project') ||
+      rawMessage.toLowerCase().includes('is disabled')
+    ) {
+      return new AppError(
+        403,
+        'DRIVE_API_DISABLED',
+        'Google Drive API is not enabled in your Google Cloud project. Enable "Google Drive API" in APIs & Services → Library, wait 1 minute, and retry.'
+      );
+    }
+    if (
+      reasons.includes('insufficientPermissions') ||
+      rawMessage.toLowerCase().includes('insufficient authentication scopes')
+    ) {
+      return new AppError(
+        403,
+        'DRIVE_SCOPE_MISSING',
+        'Google Drive permission was not granted. Sign out, sign back in, and check the Google Drive access checkbox.'
+      );
+    }
     return new AppError(
       403,
       'DRIVE_FORBIDDEN',
-      'Google Drive denied access to this resource. Reconnect your Google account in Settings.'
+      rawMessage
+        ? `Google Drive denied access: ${rawMessage}`
+        : 'Google Drive denied access to this resource. Reconnect your Google account in Settings.'
     );
   }
   if (status === 404) {
